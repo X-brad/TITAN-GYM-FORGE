@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TITAN GYM — Koumassi, Abidjan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red: #D72638;
+      --red-dark: #9B1B2A;
+      --red-light: #FF4D5E;
+      --black: #060608;
+      --dark: #0D0D10;
+      --dark2: #141418;
+      --dark3: #1C1C22;
+      --white: #F2F2F0;
+      --gray: #7A7A80;
+      --orange: #F0581A;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* CURSEUR */
+    .cursor, .cursor-ring { display: none; }
+    @media (pointer: fine) {
+      body { cursor: none; }
+      .cursor {
+        display: block; width: 8px; height: 8px;
+        background: var(--red); border-radius: 50%;
+        position: fixed; pointer-events: none; z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s;
+      }
+      .cursor-ring {
+        display: block; width: 32px; height: 32px;
+        border: 1px solid var(--red); border-radius: 50%;
+        position: fixed; pointer-events: none; z-index: 9998;
+        transform: translate(-50%, -50%); opacity: 0.4;
+        transition: all 0.1s;
+      }
+    }
+
+    /* ══ NAVBAR ══ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.2rem;
+      background: linear-gradient(to bottom, rgba(6,6,8,0.98), transparent);
+      transition: all 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(6,6,8,0.97);
+      border-bottom: 1px solid rgba(215,38,56,0.2);
+      padding: 0.7rem 1.2rem;
+    }
+
+    .nav-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--red); }
+
+    .nav-burger {
+      display: flex; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 6px; background: none; border: none;
+    }
+    .nav-burger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--red); transition: all 0.3s;
+    }
+    .nav-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-burger.open span:nth-child(2) { opacity: 0; }
+    .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav-drawer {
+      position: fixed; top: 0; right: -100%;
+      width: 75vw; max-width: 300px; height: 100vh;
+      background: var(--dark2);
+      border-left: 1px solid rgba(215,38,56,0.2);
+      z-index: 200;
+      display: flex; flex-direction: column;
+      padding: 5rem 2rem 2rem; gap: 0.3rem;
+      transition: right 0.35s ease;
+    }
+    .nav-drawer.open { right: 0; }
+    .nav-drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.35s;
+    }
+    .nav-drawer-overlay.open { opacity: 1; pointer-events: all; }
+    .nav-drawer a {
+      color: var(--gray); text-decoration: none;
+      font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 1rem 0; border-bottom: 1px solid rgba(215,38,56,0.08);
+      transition: color 0.3s;
+    }
+    .nav-drawer a:hover { color: var(--red); }
+    .nav-drawer .drawer-cta {
+      margin-top: 1.5rem; background: var(--red);
+      color: var(--white) !important; text-align: center;
+      padding: 1rem !important; border: none !important; font-weight: 600;
+    }
+
+    .nav-links { display: none; }
+    .nav-cta-desktop { display: none; }
+
+    /* ══ HERO ══ */
+    #hero {
+      min-height: 100svh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 6rem 1.2rem 4rem;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 60% 40%, rgba(215,38,56,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at 10% 90%, rgba(240,88,26,0.06) 0%, transparent 50%),
+        linear-gradient(160deg, #060608 0%, #0D0D10 60%, #060608 100%);
+    }
+
+    /* Diagonale décorative */
+    .hero-diagonal {
+      position: absolute; inset: 0; overflow: hidden;
+    }
+    .hero-diagonal::before {
+      content: '';
+      position: absolute;
+      top: -10%; right: -5%;
+      width: 55%; height: 120%;
+      background: linear-gradient(160deg, rgba(215,38,56,0.06), rgba(215,38,56,0.02));
+      transform: skewX(-8deg);
+      border-left: 1px solid rgba(215,38,56,0.1);
+    }
+
+    .hero-dots {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(215,38,56,0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse at 30% 50%, black 20%, transparent 70%);
+    }
+
+    .hero-content { position: relative; z-index: 2; width: 100%; }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: rgba(215,38,56,0.12);
+      border: 1px solid rgba(215,38,56,0.3);
+      padding: 0.4rem 1rem;
+      font-size: 0.68rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--red); margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.7s ease 0.2s forwards;
+    }
+    .hero-tag::before { content: '●'; font-size: 0.5rem; animation: blink 1.5s infinite; }
+
+    .hero-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(4.5rem, 18vw, 9rem);
+      line-height: 0.88;
+      letter-spacing: 1px;
+      opacity: 0; animation: fadeUp 0.7s ease 0.4s forwards;
+    }
+    .hero-title .red { color: var(--red); }
+    .hero-title .outline {
+      -webkit-text-stroke: 2px var(--white);
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 3vw, 1.15rem);
+      font-weight: 300; color: var(--gray);
+      margin-top: 1.3rem; line-height: 1.7;
+      max-width: 460px;
+      opacity: 0; animation: fadeUp 0.7s ease 0.6s forwards;
+    }
+
+    .hero-actions {
+      display: flex; flex-direction: column; gap: 0.8rem;
+      margin-top: 2rem;
+      opacity: 0; animation: fadeUp 0.7s ease 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--red); color: var(--white);
+      padding: 1rem 2rem; font-size: 0.82rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; font-weight: 600;
+      transition: all 0.3s; display: inline-block;
+      font-family: 'Outfit', sans-serif; text-align: center;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-primary:hover { background: var(--red-light); transform: translateY(-2px); }
+
+    .btn-secondary {
+      border: 1px solid rgba(242,242,240,0.2);
+      color: var(--white); padding: 1rem 2rem;
+      font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; transition: all 0.3s;
+      display: inline-block; font-family: 'Outfit', sans-serif; text-align: center;
+    }
+    .btn-secondary:hover { border-color: var(--red); color: var(--red); }
+
+    .hero-number {
+      margin-top: 2.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      opacity: 0; animation: fadeUp 0.7s ease 1s forwards;
+    }
+    .hero-number-divider { width: 40px; height: 1px; background: rgba(215,38,56,0.4); }
+    .hero-number span {
+      font-size: 0.7rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gray);
+    }
+
+    .scroll-indicator {
+      position: absolute; bottom: 1.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0; animation: fadeIn 1s ease 1.3s forwards;
+    }
+    .scroll-indicator span { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--red), transparent);
+      animation: scrollDown 2s ease-in-out infinite;
+    }
+
+    /* ══ STATS ══ */
+    .stats-bar {
+      background: var(--dark2);
+      border-top: 1px solid rgba(215,38,56,0.15);
+      border-bottom: 1px solid rgba(215,38,56,0.15);
+      display: grid; grid-template-columns: repeat(2, 1fr);
+    }
+    .stat-item {
+      padding: 1.5rem 1rem; text-align: center;
+      border-right: 1px solid rgba(215,38,56,0.1);
+      border-bottom: 1px solid rgba(215,38,56,0.1);
+      transition: background 0.3s;
+    }
+    .stat-item:nth-child(2n) { border-right: none; }
+    .stat-item:nth-child(3), .stat-item:nth-child(4) { border-bottom: none; }
+    .stat-item:hover { background: rgba(215,38,56,0.04); }
+    .stat-num {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.4rem; color: var(--red); line-height: 1; display: block;
+    }
+    .stat-label {
+      font-size: 0.65rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gray);
+      margin-top: 0.3rem; display: block;
+    }
+
+    /* ══ SECTIONS ══ */
+    section { padding: 4rem 1.2rem; }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-size: 0.68rem; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--red); margin-bottom: 0.8rem;
+    }
+    .section-tag::before { content: ''; width: 20px; height: 2px; background: var(--red); }
+
+    .section-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.2rem, 8vw, 4rem);
+      letter-spacing: 1px; line-height: 1; margin-bottom: 1rem;
+    }
+
+    /* ══ PROGRAMMES ══ */
+    #programmes { background: var(--dark); }
+
+    .programmes-grid {
+      display: flex; flex-direction: column; gap: 1px;
+      background: rgba(215,38,56,0.1);
+      margin-top: 2rem;
+      border: 1px solid rgba(215,38,56,0.1);
+    }
+
+    .prog-card {
+      background: var(--dark2);
+      padding: 1.8rem 1.5rem;
+      display: flex; align-items: center; gap: 1.2rem;
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .prog-card::after {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--red);
+      transform: scaleY(0); transition: transform 0.3s;
+    }
+    .prog-card:hover { background: var(--dark3); transform: translateX(4px); }
+    .prog-card:hover::after { transform: scaleY(1); }
+
+    .prog-icon {
+      width: 52px; height: 52px; flex-shrink: 0;
+      background: rgba(215,38,56,0.1);
+      border: 1px solid rgba(215,38,56,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .prog-info { flex: 1; }
+    .prog-name {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.2rem; letter-spacing: 1px;
+      margin-bottom: 0.3rem;
+    }
+    .prog-desc { font-size: 0.82rem; color: var(--gray); line-height: 1.5; }
+    .prog-arrow { color: var(--red); font-size: 1.2rem; flex-shrink: 0; }
+
+    /* ══ TARIFS ══ */
+    #tarifs { background: var(--black); }
+
+    .tarifs-grid {
+      display: flex; flex-direction: column;
+      gap: 1px; background: rgba(215,38,56,0.1);
+      margin-top: 2rem;
+      border: 1px solid rgba(215,38,56,0.1);
+    }
+
+    .tarif-card {
+      background: var(--dark);
+      padding: 2rem 1.5rem;
+      position: relative; overflow: hidden;
+      transition: background 0.4s;
+    }
+    .tarif-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: transparent; transition: background 0.4s;
+    }
+    .tarif-card:hover { background: var(--dark2); }
+    .tarif-card:hover::before { background: var(--red); }
+    .tarif-card.featured { background: var(--dark2); }
+    .tarif-card.featured::before { background: var(--red); }
+
+    .tarif-badge {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: var(--red); color: var(--white);
+      font-size: 0.6rem; letter-spacing: 2px;
+      text-transform: uppercase; padding: 0.3rem 0.7rem; font-weight: 600;
+    }
+    .tarif-name {
+      font-size: 0.7rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--gray); margin-bottom: 1rem;
+    }
+    .tarif-price {
+      font-family: 'Anton', sans-serif;
+      font-size: 3rem; color: var(--red); line-height: 1;
+    }
+    .tarif-price span {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem; color: var(--gray); font-weight: 300;
+    }
+    .tarif-divider {
+      width: 30px; height: 2px;
+      background: rgba(215,38,56,0.3); margin: 1.2rem 0;
+    }
+    .tarif-features { list-style: none; }
+    .tarif-features li {
+      font-size: 0.85rem; color: var(--gray);
+      padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .tarif-features li::before { content: '→'; color: var(--red); font-size: 0.75rem; }
+    .tarif-cta {
+      display: block; margin-top: 1.5rem; text-align: center;
+      padding: 0.9rem; border: 1px solid rgba(215,38,56,0.4);
+      color: var(--red); text-decoration: none;
+      font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase;
+      transition: all 0.3s; font-weight: 600;
+    }
+    .tarif-cta:hover, .tarif-card.featured .tarif-cta {
+      background: var(--red); color: var(--white); border-color: var(--red);
+    }
+
+    .free-banner {
+      margin-top: 1.5rem;
+      background: linear-gradient(135deg, rgba(215,38,56,0.1), rgba(215,38,56,0.03));
+      border: 1px solid rgba(215,38,56,0.25);
+      padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .free-banner-top { display: flex; gap: 1rem; align-items: flex-start; }
+    .free-banner-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .free-banner-text strong {
+      display: block; font-size: 1rem; color: var(--red); margin-bottom: 0.3rem;
+    }
+    .free-banner-text p { font-size: 0.82rem; color: var(--gray); line-height: 1.5; }
+    .free-banner .btn-primary { width: 100%; text-align: center; }
+
+    /* ══ TÉMOIGNAGES ══ */
+    #temoignages { background: var(--dark); }
+
+    .temoignages-grid {
+      display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem;
+    }
+    .temoignage-card {
+      padding: 1.8rem 1.5rem;
+      border: 1px solid rgba(215,38,56,0.1);
+      background: var(--dark2);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .temoignage-card:hover { border-color: rgba(215,38,56,0.35); transform: translateY(-3px); }
+    .quote-mark {
+      font-family: 'Anton', sans-serif;
+      font-size: 4rem; color: var(--red);
+      opacity: 0.15; line-height: 0.8; margin-bottom: 0.8rem;
+    }
+    .temoignage-text {
+      font-size: 0.95rem; font-weight: 300;
+      color: var(--white); line-height: 1.7; margin-bottom: 1.2rem;
+    }
+    .temoignage-author { display: flex; align-items: center; gap: 0.8rem; }
+    .author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--red-dark), var(--red));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Anton', sans-serif; font-size: 1rem;
+      color: var(--white); flex-shrink: 0;
+    }
+    .author-name { font-size: 0.85rem; font-weight: 600; }
+    .author-info { font-size: 0.72rem; color: var(--gray); margin-top: 0.2rem; }
+    .stars { color: var(--red); font-size: 0.75rem; margin-bottom: 0.2rem; }
+
+    /* ══ LOCALISATION ══ */
+    #localisation { background: var(--black); }
+
+    .local-grid { display: flex; flex-direction: column; gap: 2rem; margin-top: 2rem; }
+
+    .local-map {
+      aspect-ratio: 4/3;
+      background: var(--dark2);
+      border: 1px solid rgba(215,38,56,0.1);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 1rem;
+      overflow: hidden; position: relative;
+    }
+    .map-placeholder { text-align: center; }
+    .map-placeholder .map-icon { font-size: 2.5rem; opacity: 0.3; }
+    .map-placeholder p {
+      font-size: 0.75rem; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gray);
+      margin-top: 0.5rem; line-height: 1.6;
+    }
+    .map-btn {
+      position: absolute; bottom: 1rem;
+      background: var(--red); color: var(--white);
+      padding: 0.7rem 1.5rem; font-size: 0.75rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; font-weight: 600; transition: background 0.3s;
+    }
+    .map-btn:hover { background: var(--red-light); }
+
+    .local-info { display: flex; flex-direction: column; }
+    .info-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+      padding: 1.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .info-item:last-child { border-bottom: none; }
+    .info-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border: 1px solid rgba(215,38,56,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .info-label {
+      font-size: 0.62rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--red); margin-bottom: 0.3rem;
+    }
+    .info-value { font-size: 0.95rem; color: var(--white); line-height: 1.5; }
+
+    /* ══ WHATSAPP ══ */
+    .whatsapp-float {
+      position: fixed; bottom: 1.5rem; right: 1.2rem;
+      z-index: 200; display: flex; flex-direction: column;
+      align-items: flex-end; gap: 0.6rem;
+    }
+    .whatsapp-bubble {
+      background: var(--dark2); border: 1px solid rgba(215,38,56,0.2);
+      padding: 0.7rem 1rem; font-size: 0.75rem; color: var(--white);
+      white-space: nowrap; opacity: 0; transform: translateX(10px);
+      transition: all 0.3s; pointer-events: none;
+    }
+    .whatsapp-float:hover .whatsapp-bubble { opacity: 1; transform: translateX(0); }
+    .whatsapp-btn {
+      width: 56px; height: 56px; background: #25D366;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      text-decoration: none; box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+      transition: all 0.3s; animation: pulse-green 2.5s ease-in-out infinite;
+    }
+    .whatsapp-btn:hover { transform: scale(1.1); }
+    .whatsapp-btn svg { width: 26px; height: 26px; fill: white; }
+
+    /* ══ FOOTER ══ */
+    footer {
+      background: var(--dark2);
+      border-top: 1px solid rgba(215,38,56,0.15);
+      padding: 2.5rem 1.2rem;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 1.2rem; text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem; letter-spacing: 3px; color: var(--white);
+    }
+    .footer-logo span { color: var(--red); }
+    .footer-copy { font-size: 0.72rem; color: var(--gray); letter-spacing: 1px; }
+    .footer-links { display: flex; gap: 1.5rem; list-style: none; flex-wrap: wrap; justify-content: center; }
+    .footer-links a {
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gray); text-decoration: none; transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--red); }
+
+    /* ══ ANIMATIONS ══ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes scrollDown {
+      0%,100% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+    @keyframes pulse-green {
+      0%,100% { box-shadow: 0 4px 20px rgba(37,211,102,0.4); }
+      50% { box-shadow: 0 4px 32px rgba(37,211,102,0.7); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ══ TABLET 600px+ ══ */
+    @media (min-width: 600px) {
+      nav { padding: 1.2rem 2rem; }
+      #hero { padding: 7rem 2rem 4rem; }
+      .hero-actions { flex-direction: row; flex-wrap: wrap; }
+      .btn-primary, .btn-secondary { width: auto; }
+      .stats-bar { grid-template-columns: repeat(4, 1fr); }
+      .stat-item { border-bottom: none; }
+      .stat-item:nth-child(2n) { border-right: 1px solid rgba(215,38,56,0.1); }
+      .stat-item:last-child { border-right: none; }
+      section { padding: 5rem 2rem; }
+      .programmes-grid { display: grid; grid-template-columns: 1fr 1fr; }
+      .tarifs-grid { flex-direction: row; flex-wrap: wrap; }
+      .tarif-card { flex: 1; min-width: 200px; }
+      .temoignages-grid { display: grid; grid-template-columns: 1fr 1fr; }
+      .free-banner { flex-direction: row; align-items: center; }
+      .free-banner-top { flex: 1; }
+      .free-banner .btn-primary { width: auto; white-space: nowrap; }
+    }
+
+    /* ══ LAPTOP 900px+ ══ */
+    @media (min-width: 900px) {
+      nav { padding: 1.5rem 4rem; }
+      nav.scrolled { padding: 1rem 4rem; }
+      .nav-burger { display: none; }
+      .nav-links {
+        display: flex; gap: 2.5rem; list-style: none;
+      }
+      .nav-links a {
+        color: var(--gray); text-decoration: none;
+        font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;
+        transition: color 0.3s;
+      }
+      .nav-links a:hover { color: var(--red); }
+      .nav-cta-desktop {
+        display: inline-block;
+        background: var(--red); color: var(--white);
+        padding: 0.6rem 1.5rem; font-size: 0.75rem;
+        letter-spacing: 2px; text-transform: uppercase;
+        text-decoration: none; font-weight: 600;
+        transition: all 0.3s; font-family: 'Outfit', sans-serif;
+      }
+      .nav-cta-desktop:hover { background: var(--red-light); }
+      #hero { padding: 0 4rem; min-height: 100vh; }
+      section { padding: 7rem 4rem; }
+      .programmes-grid { grid-template-columns: repeat(3, 1fr); }
+      .tarifs-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        flex-direction: unset; flex-wrap: unset;
+      }
+      .temoignages-grid { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+      .local-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 4rem; align-items: start;
+      }
+      footer {
+        flex-direction: row; justify-content: space-between;
+        padding: 3rem 4rem; text-align: left;
+      }
+    }
+
+    /* ══ DESKTOP 1280px+ ══ */
+    @media (min-width: 1280px) {
+      section { padding: 7rem 6rem; }
+      nav { padding: 1.5rem 6rem; }
+      nav.scrolled { padding: 1rem 6rem; }
+      #hero { padding: 0 6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="nav-drawer-overlay" id="drawerOverlay" onclick="closeMenu()"></div>
+<div class="nav-drawer" id="navDrawer">
+  <a href="#programmes" onclick="closeMenu()">Programmes</a>
+  <a href="#tarifs" onclick="closeMenu()">Tarifs</a>
+  <a href="#temoignages" onclick="closeMenu()">Avis</a>
+  <a href="#localisation" onclick="closeMenu()">Localisation</a>
+  <a href="https://wa.me/2250142211620" class="drawer-cta" onclick="closeMenu()">🎁 Séance Gratuite</a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">TITAN<span>GYM</span></a>
+  <ul class="nav-links">
+    <li><a href="#programmes">Programmes</a></li>
+    <li><a href="#tarifs">Tarifs</a></li>
+    <li><a href="#temoignages">Avis</a></li>
+    <li><a href="#localisation">Localisation</a></li>
+  </ul>
+  <a href="https://wa.me/2250142211620" class="nav-cta-desktop">Séance Gratuite</a>
+  <button class="nav-burger" id="burger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-diagonal"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Koumassi · Abidjan · Côte d'Ivoire</div>
+    <h1 class="hero-title">
+      TITAN<br/><span class="red">GYM</span><br/><span class="outline">FORGE</span>
+    </h1>
+    <p class="hero-sub">
+      La salle de sport qui forge les champions à Koumassi. Équipements pro, coachs d'élite, résultats garantis.
+    </p>
+    <div class="hero-actions">
+      <a href="https://wa.me/2250142211620" class="btn-primary">Séance Gratuite 🎁</a>
+      <a href="#programmes" class="btn-secondary">Nos programmes</a>
+    </div>
+    <div class="hero-number">
+      <div class="hero-number-divider"></div>
+      <span>+225 01 42 21 16 20</span>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item reveal"><span class="stat-num">350+</span><span class="stat-label">Membres actifs</span></div>
+  <div class="stat-item reveal"><span class="stat-num">8+</span><span class="stat-label">Coachs certifiés</span></div>
+  <div class="stat-item reveal"><span class="stat-num">6h–23h</span><span class="stat-label">Horaires larges</span></div>
+  <div class="stat-item reveal"><span class="stat-num">100%</span><span class="stat-label">Équipements pro</span></div>
+</div>
+
+<!-- PROGRAMMES -->
+<section id="programmes">
+  <div class="reveal">
+    <div class="section-tag">Ce qu'on propose</div>
+    <h2 class="section-title">NOS PROGRAMMES</h2>
+  </div>
+  <div class="programmes-grid reveal">
+    <div class="prog-card">
+      <div class="prog-icon">🏋️</div>
+      <div class="prog-info">
+        <div class="prog-name">MUSCULATION</div>
+        <div class="prog-desc">Prise de masse, sèche, renforcement. Programmes sur mesure avec suivi.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-icon">🥊</div>
+      <div class="prog-info">
+        <div class="prog-name">BOXE & COMBAT</div>
+        <div class="prog-desc">Muay Thai, boxe anglaise, self-défense. Tous niveaux acceptés.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-icon">🔥</div>
+      <div class="prog-info">
+        <div class="prog-name">HIIT & CARDIO</div>
+        <div class="prog-desc">Brûle les graisses, booste l'endurance. Sessions intenses de 45 min.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-icon">🧘</div>
+      <div class="prog-info">
+        <div class="prog-name">YOGA & RÉCUP</div>
+        <div class="prog-desc">Mobilité, flexibilité, récupération active après l'effort.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-icon">🏃</div>
+      <div class="prog-info">
+        <div class="prog-name">COACHING PERSO</div>
+        <div class="prog-desc">Suivi individuel avec un coach dédié. Plan nutrition inclus.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-icon">👥</div>
+      <div class="prog-info">
+        <div class="prog-name">COURS COLLECTIFS</div>
+        <div class="prog-desc">Ambiance groupe, motivation collective. 10+ cours par semaine.</div>
+      </div>
+      <div class="prog-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section id="tarifs">
+  <div class="reveal">
+    <div class="section-tag">Nos formules</div>
+    <h2 class="section-title">TARIFS</h2>
+  </div>
+  <div class="tarifs-grid reveal">
+    <div class="tarif-card">
+      <p class="tarif-name">Mensuel</p>
+      <div class="tarif-price">XX 000 <span>FCFA / mois</span></div>
+      <div class="tarif-divider"></div>
+      <ul class="tarif-features">
+        <li>Accès illimité salle</li>
+        <li>Tous équipements</li>
+        <li>Vestiaires inclus</li>
+        <li>Sans engagement</li>
+      </ul>
+      <a href="https://wa.me/2250142211620" class="tarif-cta">Commencer</a>
+    </div>
+    <div class="tarif-card featured">
+      <div class="tarif-badge">Populaire</div>
+      <p class="tarif-name">Trimestriel</p>
+      <div class="tarif-price">XX 000 <span>FCFA / 3 mois</span></div>
+      <div class="tarif-divider"></div>
+      <ul class="tarif-features">
+        <li>Accès illimité salle</li>
+        <li>Tous équipements</li>
+        <li>Vestiaires inclus</li>
+        <li>1 coaching offert</li>
+        <li>Économisez 15%</li>
+      </ul>
+      <a href="https://wa.me/2250142211620" class="tarif-cta">Commencer</a>
+    </div>
+    <div class="tarif-card">
+      <p class="tarif-name">Annuel</p>
+      <div class="tarif-price">XX 000 <span>FCFA / an</span></div>
+      <div class="tarif-divider"></div>
+      <ul class="tarif-features">
+        <li>Accès illimité salle</li>
+        <li>Tous équipements</li>
+        <li>Vestiaires inclus</li>
+        <li>Coaching personnalisé</li>
+        <li>Économisez 30%</li>
+      </ul>
+      <a href="https://wa.me/2250142211620" class="tarif-cta">Commencer</a>
+    </div>
+  </div>
+  <div class="free-banner reveal">
+    <div class="free-banner-top">
+      <div class="free-banner-icon">🎁</div>
+      <div class="free-banner-text">
+        <strong>Première séance 100% gratuite</strong>
+        <p>Viens tester Titan Gym sans engagement. Réserve via WhatsApp en 2 minutes.</p>
+      </div>
+    </div>
+    <a href="https://wa.me/2250142211620" class="btn-primary">Réserver maintenant</a>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section id="temoignages">
+  <div class="reveal">
+    <div class="section-tag">Ce qu'ils disent</div>
+    <h2 class="section-title">TÉMOIGNAGES</h2>
+  </div>
+  <div class="temoignages-grid">
+    <div class="temoignage-card reveal">
+      <div class="quote-mark">"</div>
+      <p class="temoignage-text">Titan Gym c'est sérieux ! Les coachs connaissent leur travail et les équipements sont de qualité. Je m'y sens vraiment chez moi.</p>
+      <div class="temoignage-author">
+        <div class="author-avatar">SK</div>
+        <div><div class="stars">★★★★★</div><div class="author-name">Serge Kouamé</div><div class="author-info">Membre depuis 8 mois · Koumassi</div></div>
+      </div>
+    </div>
+    <div class="temoignage-card reveal">
+      <div class="quote-mark">"</div>
+      <p class="temoignage-text">J'ai commencé avec la séance gratuite et je suis resté ! En 4 mois j'ai perdu 12kg avec leur programme HIIT. Résultats au rendez-vous.</p>
+      <div class="temoignage-author">
+        <div class="author-avatar">FD</div>
+        <div><div class="stars">★★★★★</div><div class="author-name">Fatou Diallo</div><div class="author-info">Membre depuis 4 mois</div></div>
+      </div>
+    </div>
+    <div class="temoignage-card reveal">
+      <div class="quote-mark">"</div>
+      <p class="temoignage-text">La meilleure salle de Koumassi sans débat. Ambiance motivante, staff professionnel. Le bot WhatsApp pour réserver c'est top aussi !</p>
+      <div class="temoignage-author">
+        <div class="author-avatar">JA</div>
+        <div><div class="stars">★★★★★</div><div class="author-name">Jean-Baptiste Atta</div><div class="author-info">Membre depuis 1 an</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCALISATION -->
+<section id="localisation">
+  <div class="reveal">
+    <div class="section-tag">Nous trouver</div>
+    <h2 class="section-title">LOCALISATION</h2>
+  </div>
+  <div class="local-grid reveal">
+    <div class="local-map">
+      <div class="map-placeholder">
+        <div class="map-icon">📍</div>
+        <p>Koumassi<br/>Abidjan, Côte d'Ivoire</p>
+      </div>
+      <a href="https://maps.google.com/?q=Koumassi+Abidjan" target="_blank" class="map-btn">Ouvrir dans Maps</a>
+    </div>
+    <div class="local-info">
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div><div class="info-label">Adresse</div><div class="info-value">Commune de Koumassi<br/>Abidjan, Côte d'Ivoire</div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">🕐</div>
+        <div><div class="info-label">Horaires</div><div class="info-value">Lun–Ven : 6h00 – 23h00<br/>Sam–Dim : 7h00 – 21h00</div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div><div class="info-label">Téléphone</div><div class="info-value">+225 01 42 21 16 20</div></div>
+      </div>
+      <div class="info-item">
+        <div class="info-icon">💬</div>
+        <div>
+          <div class="info-label">WhatsApp</div>
+          <div class="info-value">
+            <a href="https://wa.me/2250142211620" style="color:#25D366;text-decoration:none;">Écrire sur WhatsApp →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TITAN<span>GYM</span></div>
+  <ul class="footer-links">
+    <li><a href="#programmes">Programmes</a></li>
+    <li><a href="#tarifs">Tarifs</a></li>
+    <li><a href="#localisation">Contact</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Titan Gym · Koumassi · Tous droits réservés</p>
+</footer>
+
+<!-- WHATSAPP FLOTTANT -->
+<div class="whatsapp-float">
+  <div class="whatsapp-bubble">Réserver ma séance gratuite 🎁</div>
+  <a href="https://wa.me/2250142211620" class="whatsapp-btn" target="_blank" aria-label="WhatsApp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+</div>
+
+<script>
+  // Curseur
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  if (cursor && window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 80);
+    });
+  }
+
+  // Navbar
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // Menu mobile
+  function toggleMenu() {
+    const burger = document.getElementById('burger');
+    const drawer = document.getElementById('navDrawer');
+    const overlay = document.getElementById('drawerOverlay');
+    burger.classList.toggle('open');
+    drawer.classList.toggle('open');
+    overlay.classList.toggle('open');
+    document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+  }
+  function closeMenu() {
+    document.getElementById('burger').classList.remove('open');
+    document.getElementById('navDrawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
